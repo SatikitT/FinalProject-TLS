@@ -678,7 +678,6 @@ exit:
 void tls_bind(void)
 {
     char port[6];
-    int ret;
 
     if (!tls_initialized || !tls_server)
     {
@@ -688,9 +687,7 @@ void tls_bind(void)
 
     snprintf(port, sizeof(port), "%u", (unsigned)peek2(dev + TLS_DEVICE + TLS_port));
 
-    ret = mbedtls_net_bind( &listen_fd, NULL, port, MBEDTLS_NET_PROTO_TCP);
-
-    if (ret != 0)
+    if (mbedtls_net_bind( &listen_fd, NULL, port, MBEDTLS_NET_PROTO_TCP) != 0)
         poke2(dev + TLS_DEVICE + TLS_status, 0xffff);
     else
         poke2(dev + TLS_DEVICE + TLS_status, 0x0000);
@@ -699,21 +696,17 @@ void tls_bind(void)
 
 void tls_accept(void)
 {
-    int ret;
-
     poke2(dev + TLS_DEVICE + TLS_status, 0xffff);
 
-    if (!tls_initialized || !tls_server)
-        return;
+	mbedtls_net_free(&client_fd);
 
     if (mbedtls_ssl_session_reset(&ssl) != 0)
         return;
 
-    mbedtls_net_free(&client_fd);
+    if (!tls_initialized || !tls_server)
+        return;
 
-    ret = mbedtls_net_accept(&listen_fd, &client_fd, NULL, 0, NULL);
-
-    if (ret != 0)
+    if (mbedtls_net_accept(&listen_fd, &client_fd, NULL, 0, NULL) != 0)
         return;
 
     mbedtls_ssl_set_bio( &ssl, &client_fd, mbedtls_net_send, mbedtls_net_recv, NULL);
@@ -724,7 +717,6 @@ void tls_accept(void)
 
 void tls_connect(void)
 {
-    int ret;
     char port[6];
 
     Uint16 addr = peek2(dev + TLS_DEVICE + TLS_hostname);
@@ -748,9 +740,7 @@ void tls_connect(void)
 
     mbedtls_net_free(&client_fd);
 
-    ret = mbedtls_net_connect( &client_fd, host, port, MBEDTLS_NET_PROTO_TCP);
-
-    if (ret != 0)
+    if (mbedtls_net_connect( &client_fd, host, port, MBEDTLS_NET_PROTO_TCP) != 0)
         return;
 
     mbedtls_ssl_set_bio( &ssl, &client_fd, mbedtls_net_send, mbedtls_net_recv, NULL);
