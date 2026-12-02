@@ -1,0 +1,40 @@
+~uxn-extension-device.tal
+~mbedtls-devices.tal
+
+|0100
+@main
+    #05 .Extension/sel DEO
+
+    #01 .TLS/mode DEO
+    ;ca-path .TLS/buf DEO2
+    #01 .TLS/call DEO
+
+    ;hostname .TLS/hostname DEO2
+    #0da2 .TLS/port DEO2
+    #08 .TLS/call DEO
+
+    #04 .TLS/call DEO
+
+    ;request .TLS/buf DEO2
+    ;request-end ;request SUB2 .TLS/len DEO2
+    #05 .TLS/call DEO
+
+    ;buffer .TLS/buf DEO2
+    #0400 .TLS/len DEO2
+    #06 .TLS/call DEO
+
+    #07 .TLS/call DEO
+
+BRK
+
+@ca-path "../certs/ca.crt 00
+@hostname "localhost 00
+
+@request
+    "GET 20 "/ 20 "HTTP/1.1 0d 0a
+    "Host: 20 "localhost:3490 0d 0a
+    "Connection: 20 "close 0d 0a
+    0d 0a
+@request-end
+
+@buffer $400

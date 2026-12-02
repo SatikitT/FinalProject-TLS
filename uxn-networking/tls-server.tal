@@ -22,7 +22,7 @@
     #06 .TLS/call DEO
 
     ;response .TLS/buf DEO2
-    #0013 .TLS/len DEO2
+    ;response-end ;response SUB2 .TLS/len DEO2
     #05 .TLS/call DEO
 
     #07 .TLS/call DEO
@@ -32,6 +32,21 @@ BRK
 @cert-path "../certs/server.crt 00
 @key-path "../certs/server.key 00
 
-@response "Hello 20 "World! 00
+@response
+    "HTTP/1.1 20 "200 20 "OK 0d 0a
+    "Content-Type: 20 "text/html 0d 0a
+    "Connection: 20 "close 0d 0a
+    0d 0a
+
+    "<!DOCTYPE 20 "html>
+    "<html>
+    "<head>
+        "<title>Hello</title>
+    "</head>
+    "<body>
+        "<h1>Hello</h1>
+    "</body>
+    "</html>
+@response-end
 
 @buffer $400
